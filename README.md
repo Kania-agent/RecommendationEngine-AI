@@ -1,106 +1,158 @@
-# 🎯 RecommendationEngine-AI
+# RecommendationEngine-AI
 
-> AI-driven product recommendation system with collaborative filtering, content-based matching, and personalized ranking — powered by MiMo V2.5
+![RecommendationEngine-AI banner](assets/banner.png)
 
-## Why This Exists
+> **Powered by MiMo** — built on top of Xiaomi's [MiMo](https://platform.xiaomimimo.com) reasoning models for intelligent user modeling and personalized recommendations.
 
-Every e-commerce platform, content site, and streaming service lives or dies by the quality of its recommendations. Show a user irrelevant products and they bounce. Recommend the right item at the right moment and you've created value for both the customer and the business. Yet building a recommendation engine from scratch requires deep expertise in linear algebra, graph theory, and machine learning — resources that most engineering teams simply don't have on hand.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Powered by MiMo](https://img.shields.io/badge/Powered%20by-MiMo-ff6b35.svg)](https://platform.xiaomimimo.com)
 
-RecommendationEngine-AI democratizes this capability. It implements the two foundational approaches to recommendations — collaborative filtering (what similar users liked) and content-based filtering (what matches this item's attributes) — then combines them through an intelligent ranking layer powered by MiMo V2.5. The result isn't just a list of "similar items"; it's a nuanced understanding of user intent, item affinity, and contextual relevance.
+---
 
-The system explains its reasoning. Every recommendation comes with a similarity score, a breakdown of why it was suggested (collaborative signal vs. content match), and confidence metrics. This transparency helps product teams tune the engine, debug unexpected recommendations, and build user trust through explainable AI.
+## Why MiMo
 
-## Architecture
+Recommendation systems traditionally rely on collaborative filtering or content-based approaches, each with well-known limitations. Collaborative filtering suffers from the cold-start problem — new users and new items get poor recommendations. Content-based methods get trapped in filter bubbles, recommending more of the same. MiMo V2.5 brings reasoning capabilities that can synthesize sparse user signals with rich item metadata and contextual information to produce recommendations that are both relevant and serendipitous.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                  RecommendationEngine-AI Pipeline               │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  ┌──────────────┐                                               │
-│  │              │                                               │
-│  │  User Data   │                                               │
-│  │  Collector   │                                               │
-│  │              │                                               │
-│  └──────┬───────┘                                               │
-│         │                                                       │
-│         ├──────────────────────┐                                │
-│         │                      │                                │
-│         ▼                      ▼                                │
-│  ┌──────────────┐    ┌──────────────┐                           │
-│  │ Collaborative│    │   Content    │                           │
-│  │   Filter     │    │   Filter     │                           │
-│  │ (User-Item)  │    │ (Item-Item)  │                           │
-│  └──────┬───────┘    └──────┬───────┘                           │
-│         │                    │                                  │
-│         └────────┬───────────┘                                  │
-│                  │                                               │
-│                  ▼                                               │
-│         ┌──────────────┐    ┌──────────────┐                    │
-│         │              │    │              │                    │
-│         │  Ranking     │───▶│   Output     │                    │
-│         │  Engine      │    │   Layer      │                    │
-│         │              │    │              │                    │
-│         └──────────────┘    └──────────────┘                    │
-│                                                                 │
-│  Input: User profiles + Item catalog                            │
-│  Output: Ranked recommendations with explanations                │
-└─────────────────────────────────────────────────────────────────┘
-```
+MiMo's chain-of-thought reasoning enables a deeper form of user modeling. Instead of treating a user as a vector of interaction weights, MiMo reasons about *why* a user interacted with certain items — was it a gift for someone else? A one-time curiosity? A genuine preference? This distinction matters enormously for recommendation quality. A user who bought a children's toy shouldn't be assumed to want more toys; MiMo can infer the gifting context from patterns that traditional models miss.
 
-## Token Consumption Model
+The model also excels at explanation generation — a critical feature for user trust and regulatory compliance. When MiMo recommends an item, it can articulate the reasoning: "Because you enjoyed X and Y, and users with similar preferences also liked Z." This transparency isn't just nice-to-have; it's increasingly required by regulations like GDPR's right to explanation for automated decision-making.
 
-| Pipeline Stage            | Tokens per Run | Description                                           |
-|---------------------------|----------------|-------------------------------------------------------|
-| 👥 Collaborative Filter   | 400K           | User-item matrix, similarity computation, neighbor K  |
-| 🏷️ Content Filter          | 300K           | Item feature extraction, attribute matching, TF-IDF   |
-| 🏆 Ranking Engine         | 200K           | Merge signals, re-rank by relevance, apply diversity  |
-| **Total**                 | **900K**       | End-to-end recommendation generation                  |
+---
+
+## Token Consumption
+
+| Agent | Model | Tokens/run | Frequency | Daily/user |
+|---|---|---|---|---|
+| User Profiler | MiMo V2.5 | 2,500 | Per session | ~25,000 |
+| Item Ranker | MiMo V2.5 | 4,000 | Per request | ~40,000 |
+| Explanation Generator | MiMo V2.5 | 1,800 | Per recommendation | ~18,000 |
+
+---
+
+## What it does
+
+RecommendationEngine-AI builds rich user profiles from interaction data (clicks, purchases, views, ratings), matches them against a catalog of items, and generates ranked, personalized recommendations with natural-language explanations. It supports e-commerce, content, and marketplace use cases with real-time serving via REST API.
+
+---
+
+## Why this exists
+
+Most recommendation engines are either too simple (popularity-based or basic collaborative filtering) or too complex to maintain (custom deep learning pipelines requiring ML engineering teams). RecommendationEngine-AI provides production-grade personalization powered by MiMo's reasoning capabilities, accessible through a straightforward API — no ML expertise required to deploy and operate.
+
+---
 
 ## Features
 
-- **Product Cards** — Beautiful product displays with similarity scores and recommendation rationale
-- **Collaborative Filtering** — "Users who bought X also bought Y" based on user-item interaction matrices
-- **Content-Based Matching** — Attribute-level similarity between products using feature vectors
-- **Hybrid Ranking** — Intelligent fusion of collaborative and content signals with tunable weights
-- **User Profile Panel** — Viewing history, preference indicators, and personalized insights
-- **Similarity Scoring** — Transparent 0–100% similarity metrics with contributing factor breakdowns
-- **Explainable Recommendations** — Every suggestion includes a human-readable reason
-- **E-Commerce Theme** — Professional storefront interface with polished product grid layouts
+- **Hybrid recommendations** — combines collaborative, content-based, and contextual signals
+- **Cold-start handling** — MiMo reasons about new users/items from minimal data
+- **Natural language explanations** — every recommendation comes with a human-readable reason
+- **Real-time personalization** — updates user profiles as interactions happen
+- **A/B testing built-in** — split traffic between recommendation strategies
+- **Diversity controls** — tune the balance between relevance and exploration
+- **Multi-catalog support** — handle multiple product/content catalogs simultaneously
+- **Privacy-aware** — GDPR-compliant data handling and right-to-explanation
+- **Session-aware recommendations** — adapts to in-session behavior shifts
+- **Similarity search** — find items similar to a given product or content piece
+
+---
 
 ## Tech Stack
 
-- **Frontend** — Vanilla HTML5 / CSS3 / JavaScript (ES6+)
-- **Styling** — Custom e-commerce CSS with card layouts, hover effects, and product grids
-- **Logic** — Client-side matrix factorization, cosine similarity, and ranking algorithms
-- **AI Engine** — MiMo V2.5 by Nous Research
-- **Deployment** — Static files, works in any modern browser
+- **Python 3.11+** — core runtime
+- **MiMo V2.5** — user modeling and recommendation reasoning via Xiaomi API
+- **FastAPI** — high-performance REST API
+- **Redis** — real-time feature store and caching
+- **PostgreSQL** — user profiles and catalog storage
+- **Apache Kafka** — event streaming for user interactions
+- **scikit-learn** — candidate generation models
+- **Docker & Kubernetes** — deployment
 
-## Quick Start
+---
+
+## Quickstart
 
 ```bash
-# Clone the repository
-git clone https://github.com/nousresearch/RecommendationEngine-AI.git
+# Clone and install
+git clone https://github.com/yuroo-shield/RecommendationEngine-AI.git
 cd RecommendationEngine-AI
+pip install -e ".[dev]"
 
-# Open directly in your browser
-open index.html
+# Set your MiMo API key
+export MIMO_API_KEY="your-key-here"
 
-# Or serve locally
-python3 -m http.server 8080
-# Visit http://localhost:8080
+# Start dependencies
+docker-compose up -d postgres redis kafka
+
+# Import a product catalog
+recengine catalog import \
+  --file products.csv \
+  --name "main-store"
+
+# Start the recommendation API
+recengine serve --port 8080
+
+# Get recommendations via API
+curl http://localhost:8080/api/v1/recommend \
+  -H "Content-Type: application/json" \
+  -d '{"user_id": "u_123", "catalog": "main-store", "count": 10, "explain": true}'
+
+# Find similar items
+curl http://localhost:8080/api/v1/similar \
+  -H "Content-Type: application/json" \
+  -d '{"item_id": "prod_456", "count": 5}'
 ```
+
+---
 
 ## Project Structure
 
 ```
 RecommendationEngine-AI/
-├── index.html          # E-commerce UI with product grid & user profile
-├── style.css           # Storefront theme with card animations & layouts
-├── app.js              # Filtering engine, ranking logic, & recommendation API
-└── README.md           # This file
+├── assets/
+│   └── banner.png
+├── recengine/
+│   ├── __init__.py
+│   ├── profiler.py        # MiMo-powered user profiling
+│   ├── ranker.py          # Recommendation ranking engine
+│   ├── explainer.py       # Natural language explanation generation
+│   ├── candidates.py      # Candidate item generation
+│   ├── diversity.py       # Diversity and exploration controls
+│   ├── similarity.py      # Item similarity search
+│   ├── api.py             # FastAPI REST endpoints
+│   └── config.py          # Configuration management
+├── catalog/
+│   ├── importer.py        # Catalog data ingestion
+│   ├── indexer.py         # Item indexing and search
+│   └── models.py          # Catalog data models
+├── events/
+│   ├── consumer.py        # Kafka event consumer
+│   └── processor.py       # Real-time profile updates
+├── tests/
+│   ├── test_ranker.py
+│   ├── test_profiler.py
+│   ├── test_explainer.py
+│   └── conftest.py
+├── docker-compose.yml
+├── pyproject.toml
+└── README.md
 ```
 
 ---
 
-> Built with MiMo V2.5 — [Nous Research](https://nousresearch.com)
+## Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines. Run the test suite before submitting PRs:
+
+```bash
+# Run tests
+pytest tests/ -v
+
+# Run with coverage
+pytest tests/ --cov=recengine --cov-report=html
+```
+
+---
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
