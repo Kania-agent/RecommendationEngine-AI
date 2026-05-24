@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecommendationEngine-AI — Smart Recommendations</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="logo">
+            <span class="logo-mark">✦</span>
+            <h1>RecEngine<span class="ai-badge">AI</span></h1>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="search-input" placeholder="Search products or enter user ID..." autocomplete="off">
+        </div>
+        <div class="header-actions">
+            <div class="user-pill" id="current-user-pill">
+                <span class="user-avatar">👤</span>
+                <span id="current-user-name">Guest</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-layout">
+        <!-- Left: User Profile -->
+        <aside class="sidebar" id="sidebar">
+            <div class="profile-card" id="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profile-avatar">👤</div>
+                    <div class="profile-info">
+                        <h3 id="profile-name">Guest User</h3>
+                        <p class="profile-tier" id="profile-tier">Free Tier</p>
+                    </div>
+                </div>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <span class="stat-num" id="stat-purchases">0</span>
+                        <span class="stat-label">Purchases</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-num" id="stat-wishlist">0</span>
+                        <span class="stat-label">Wishlist</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-num" id="stat-score">0%</span>
+                        <span class="stat-label">Match Score</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h4 class="panel-title">🎯 Top Preferences</h4>
+                <div class="prefs-list" id="prefs-list"></div>
+            </div>
+
+            <div class="panel">
+                <h4 class="panel-title">🔍 Recently Viewed</h4>
+                <div class="recent-list" id="recent-list"></div>
+            </div>
+
+            <div class="panel">
+                <h4 class="panel-title">👥 Similar Users</h4>
+                <div class="similar-users" id="similar-users"></div>
+            </div>
+        </aside>
+
+        <!-- Center: Recommendations -->
+        <section class="content">
+            <div class="section-header">
+                <h2>✨ Recommended for You</h2>
+                <div class="filter-chips" id="filter-chips">
+                    <button class="chip active" data-filter="all">All</button>
+                    <button class="chip" data-filter="electronics">Electronics</button>
+                    <button class="chip" data-filter="clothing">Clothing</button>
+                    <button class="chip" data-filter="books">Books</button>
+                    <button class="chip" data-filter="home">Home</button>
+                </div>
+            </div>
+            <div class="products-grid" id="products-grid"></div>
+
+            <!-- Collaborative Section -->
+            <div class="collab-section">
+                <h2 class="section-header-title">👥 Users Who Liked These Also Bought</h2>
+                <div class="collab-cards" id="collab-cards"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
