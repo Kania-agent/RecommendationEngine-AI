@@ -1,93 +1,117 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RecommendationEngine-AI — Smart Recommendations</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RecommendationEngine-AI — Recommendation System</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="top-bar">
-        <div class="logo">
-            <span class="logo-mark">✦</span>
-            <h1>RecEngine<span class="ai-badge">AI</span></h1>
+<div class="app-container">
+  <header class="app-header">
+    <h1>🎯 RecommendationEngine-AI</h1>
+    <p class="subtitle">Collaborative & Content-Based Recommendation Engine</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn btn-small" onclick="loadSampleData()">📥 Load Sample Data</button>
+    <button class="btn btn-small" onclick="clearAll()">🗑️ Clear All</button>
+    <button class="btn btn-small" onclick="exportRecommendations()">💾 Export</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('matrix', this)">📊 Rating Matrix</button>
+    <button class="tab" onclick="switchTab('similarity', this)">🔗 Similarity</button>
+    <button class="tab" onclick="switchTab('recommendations', this)">🎯 Recommendations</button>
+    <button class="tab" onclick="switchTab('manage', this)">⚙️ Manage</button>
+  </div>
+
+  <!-- Rating Matrix Tab -->
+  <div id="tab-matrix" class="tab-content active">
+    <div class="matrix-controls">
+      <h3>User-Item Rating Matrix</h3>
+      <p class="hint">Click a cell to rate (1-5). Empty = no rating.</p>
+    </div>
+    <div class="matrix-scroll">
+      <table class="rating-matrix" id="ratingMatrix">
+        <thead id="matrixHead"></thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Similarity Tab -->
+  <div id="tab-similarity" class="tab-content">
+    <div class="sim-controls">
+      <h3>User Similarity</h3>
+      <div class="sim-options">
+        <label>Method:</label>
+        <select id="simMethod">
+          <option value="cosine">Cosine Similarity</option>
+          <option value="pearson">Pearson Correlation</option>
+          <option value="euclidean">Euclidean Distance</option>
+        </select>
+        <button class="btn btn-primary btn-small" onclick="computeSimilarity()">Compute</button>
+      </div>
+    </div>
+    <div class="sim-results" id="simResults">
+      <p class="placeholder">Configure and click "Compute" to see similarity matrix.</p>
+    </div>
+  </div>
+
+  <!-- Recommendations Tab -->
+  <div id="tab-recommendations" class="tab-content">
+    <div class="rec-controls">
+      <h3>Generate Recommendations</h3>
+      <div class="rec-options">
+        <label>User:</label>
+        <select id="recUser"></select>
+        <label>Method:</label>
+        <select id="recMethod">
+          <option value="collaborative">Collaborative Filtering</option>
+          <option value="content">Content-Based</option>
+          <option value="hybrid">Hybrid</option>
+        </select>
+        <label>Top N:</label>
+        <input type="number" id="recTopN" value="5" min="1" max="20" style="width:60px">
+        <button class="btn btn-primary btn-small" onclick="generateRecommendations()">🎯 Generate</button>
+      </div>
+    </div>
+    <div class="rec-results" id="recResults">
+      <p class="placeholder">Select a user and generate recommendations.</p>
+    </div>
+  </div>
+
+  <!-- Manage Tab -->
+  <div id="tab-manage" class="tab-content">
+    <div class="manage-grid">
+      <div class="manage-panel">
+        <h3>👥 Users</h3>
+        <div class="manage-form">
+          <input type="text" id="newUserName" placeholder="User name">
+          <button class="btn btn-small btn-primary" onclick="addUser()">Add</button>
         </div>
-        <div class="search-bar">
-            <input type="text" id="search-input" placeholder="Search products or enter user ID..." autocomplete="off">
+        <div id="userList" class="manage-list"></div>
+      </div>
+      <div class="manage-panel">
+        <h3>📦 Items</h3>
+        <div class="manage-form">
+          <input type="text" id="newItemName" placeholder="Item name">
+          <select id="newItemCategory">
+            <option value="movie">Movie</option>
+            <option value="book">Book</option>
+            <option value="music">Music</option>
+            <option value="product">Product</option>
+            <option value="restaurant">Restaurant</option>
+          </select>
+          <button class="btn btn-small btn-primary" onclick="addItem()">Add</button>
         </div>
-        <div class="header-actions">
-            <div class="user-pill" id="current-user-pill">
-                <span class="user-avatar">👤</span>
-                <span id="current-user-name">Guest</span>
-            </div>
-        </div>
-    </header>
+        <div id="itemList" class="manage-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <main class="main-layout">
-        <!-- Left: User Profile -->
-        <aside class="sidebar" id="sidebar">
-            <div class="profile-card" id="profile-card">
-                <div class="profile-header">
-                    <div class="profile-avatar" id="profile-avatar">👤</div>
-                    <div class="profile-info">
-                        <h3 id="profile-name">Guest User</h3>
-                        <p class="profile-tier" id="profile-tier">Free Tier</p>
-                    </div>
-                </div>
-                <div class="profile-stats">
-                    <div class="profile-stat">
-                        <span class="stat-num" id="stat-purchases">0</span>
-                        <span class="stat-label">Purchases</span>
-                    </div>
-                    <div class="profile-stat">
-                        <span class="stat-num" id="stat-wishlist">0</span>
-                        <span class="stat-label">Wishlist</span>
-                    </div>
-                    <div class="profile-stat">
-                        <span class="stat-num" id="stat-score">0%</span>
-                        <span class="stat-label">Match Score</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="panel">
-                <h4 class="panel-title">🎯 Top Preferences</h4>
-                <div class="prefs-list" id="prefs-list"></div>
-            </div>
-
-            <div class="panel">
-                <h4 class="panel-title">🔍 Recently Viewed</h4>
-                <div class="recent-list" id="recent-list"></div>
-            </div>
-
-            <div class="panel">
-                <h4 class="panel-title">👥 Similar Users</h4>
-                <div class="similar-users" id="similar-users"></div>
-            </div>
-        </aside>
-
-        <!-- Center: Recommendations -->
-        <section class="content">
-            <div class="section-header">
-                <h2>✨ Recommended for You</h2>
-                <div class="filter-chips" id="filter-chips">
-                    <button class="chip active" data-filter="all">All</button>
-                    <button class="chip" data-filter="electronics">Electronics</button>
-                    <button class="chip" data-filter="clothing">Clothing</button>
-                    <button class="chip" data-filter="books">Books</button>
-                    <button class="chip" data-filter="home">Home</button>
-                </div>
-            </div>
-            <div class="products-grid" id="products-grid"></div>
-
-            <!-- Collaborative Section -->
-            <div class="collab-section">
-                <h2 class="section-header-title">👥 Users Who Liked These Also Bought</h2>
-                <div class="collab-cards" id="collab-cards"></div>
-            </div>
-        </section>
-    </main>
-
-    <script src="app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
